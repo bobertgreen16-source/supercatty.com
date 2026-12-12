@@ -1,0 +1,1207 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>SuperCatty Browser</title>
+
+<!-- CAT LOGO ON BROWSER TAB -->
+<link rel="icon" type="image/svg+xml"
+href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='85'%3E🐱%3C/text%3E%3C/svg%3E">
+
+<style>
+
+:root {
+    --page: #20242c;
+    --sidebar: #171a20;
+    --toolbar: #171a20;
+    --panel: #292f3a;
+    --buttons: #343b48;
+    --text: white;
+    --accent: #65c7ff;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding-left: 185px;
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    color: var(--text);
+    background-color: var(--page);
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+}
+
+/* LEFT SIDEBAR */
+
+#leftSidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 175px;
+    padding: 12px;
+    background: var(--sidebar);
+    overflow-y: auto;
+    z-index: 1000;
+}
+
+#settingsButton {
+    width: 100%;
+    background: var(--accent);
+    color: #111;
+    margin-bottom: 12px;
+}
+
+#settingsPanel {
+    display: none;
+    padding: 10px;
+    background: var(--panel);
+    border-radius: 9px;
+    margin-bottom: 15px;
+}
+
+#settingsPanel input,
+#settingsPanel select {
+    width: 100%;
+    padding: 9px;
+    margin: 6px 0 12px;
+    border-radius: 5px;
+    border: none;
+}
+
+#settingsPanel h3 {
+    font-size: 16px;
+}
+
+#settingsPanel label {
+    font-size: 13px;
+}
+
+#settingsPanel button {
+    width: 100%;
+    margin-bottom: 8px;
+}
+
+#websiteLinks {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.websiteButton {
+    width: 100%;
+    overflow-wrap: anywhere;
+    background: var(--buttons);
+    text-align: left;
+}
+
+.removeWebsite {
+    width: 100%;
+    background: #913b3b;
+    font-size: 12px;
+    margin-top: -7px;
+}
+
+/* TOOLBAR */
+
+#toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px;
+    background: var(--toolbar);
+}
+
+#logo {
+    font-size: 25px;
+    font-weight: bold;
+    color: var(--accent);
+    margin-right: 10px;
+}
+
+button {
+    padding: 10px 13px;
+    border: none;
+    border-radius: 7px;
+    background: var(--buttons);
+    color: var(--text);
+    cursor: pointer;
+    font-size: 14px;
+}
+
+button:hover {
+    filter: brightness(1.2);
+}
+
+#searchBar {
+    flex: 1;
+    min-width: 160px;
+    padding: 12px;
+    border: none;
+    border-radius: 7px;
+    font-size: 16px;
+}
+
+/* BACKGROUND SETTINGS */
+
+#backgroundSettings {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    background: var(--panel);
+}
+
+/* HOME PAGE */
+
+#homePage {
+    text-align: center;
+    padding: 75px 15px;
+}
+
+#homePage h1 {
+    font-size: 55px;
+    color: var(--accent);
+}
+
+#homePage p {
+    font-size: 18px;
+}
+
+#homeSearch {
+    width: min(500px, 90%);
+    padding: 15px;
+    border-radius: 25px;
+    border: none;
+    font-size: 17px;
+}
+
+#homeSearchButton {
+    margin-top: 12px;
+    background: var(--accent);
+    color: #111;
+}
+
+/* HISTORY */
+
+#historyPanel {
+    display: none;
+    margin: 20px auto;
+    padding: 20px;
+    max-width: 650px;
+    background: rgba(20, 25, 35, 0.95);
+    border-radius: 12px;
+}
+
+#historyList {
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.historyItem {
+    padding: 10px;
+    border-bottom: 1px solid #596273;
+}
+
+.historyItem a {
+    color: var(--accent);
+}
+
+#kidStatus {
+    color: #a8f0a8;
+    font-weight: bold;
+}
+
+/* PERFORMANCE MODE */
+
+.performance-mode * {
+    animation: none !important;
+    transition: none !important;
+    box-shadow: none !important;
+}
+
+#performanceStatus {
+    color: #a8f0a8;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+@media (max-width: 600px) {
+    body {
+        padding-left: 145px;
+    }
+
+    #leftSidebar {
+        width: 140px;
+    }
+
+    #homePage h1 {
+        font-size: 35px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- LEFT SIDEBAR -->
+
+<div id="leftSidebar">
+
+    <button id="settingsButton" onclick="toggleSettings()">
+        ⚙ Settings
+    </button>
+
+    <div id="settingsPanel">
+
+        <h3>🎨 Browser Themes</h3>
+
+        <label>Choose Theme:</label>
+
+        <select id="themeChoice" onchange="selectTheme()">
+            <option value="default">SuperCatty Default</option>
+            <option value="dark">Dark Theme</option>
+            <option value="blue">Ocean Blue</option>
+            <option value="purple">Purple Theme</option>
+            <option value="pink">Pink Theme</option>
+            <option value="green">Green Theme</option>
+            <option value="orange">Orange Theme</option>
+            <option value="custom">Custom Theme</option>
+        </select>
+
+        <h3>Custom Theme Colors</h3>
+
+        <label>Page Background:</label>
+        <input type="color" id="pageColor" value="#20242c">
+
+        <label>Sidebar:</label>
+        <input type="color" id="sidebarColor" value="#171a20">
+
+        <label>Toolbar:</label>
+        <input type="color" id="toolbarColor" value="#171a20">
+
+        <label>Panel:</label>
+        <input type="color" id="panelColor" value="#292f3a">
+
+        <label>Buttons:</label>
+        <input type="color" id="buttonColor" value="#343b48">
+
+        <label>Text:</label>
+        <input type="color" id="textColor" value="#ffffff">
+
+        <label>Accent Color:</label>
+        <input type="color" id="accentColor" value="#65c7ff">
+
+        <button onclick="saveTheme()">
+            Save Theme
+        </button>
+
+        <button onclick="resetTheme()">
+            Reset Theme
+        </button>
+
+        <hr>
+
+        <!-- RAM / PERFORMANCE -->
+
+        <h3>⚡ RAM / Performance</h3>
+
+        <label>Performance Level:</label>
+
+        <input
+            type="range"
+            id="ramSlider"
+            min="1"
+            max="3"
+            value="2"
+            step="1"
+            oninput="changePerformance()"
+        >
+
+        <p id="performanceStatus">
+            Balanced Performance
+        </p>
+
+        <hr>
+
+        <!-- ADD WEBSITE -->
+
+        <h3>🌐 Add Website</h3>
+
+        <label>Website Name:</label>
+
+        <input
+            type="text"
+            id="websiteName"
+            placeholder="Example: YouTube"
+        >
+
+        <label>Website Link:</label>
+
+        <input
+            type="text"
+            id="websiteURL"
+            placeholder="https://example.com"
+        >
+
+        <button onclick="addWebsite()">
+            + Add Website
+        </button>
+
+        <hr>
+
+        <h3>Website Management</h3>
+
+        <button onclick="removeAllWebsites()">
+            Remove All Websites
+        </button>
+
+    </div>
+
+    <h3>🐱 My Websites</h3>
+
+    <div id="websiteLinks"></div>
+
+</div>
+
+<!-- TOP TOOLBAR -->
+
+<div id="toolbar">
+
+    <div id="logo">🐱 SuperCatty</div>
+
+    <button onclick="goHome()">Home</button>
+
+    <button onclick="reloadPage()">Reload</button>
+
+    <input
+        id="searchBar"
+        type="text"
+        placeholder="Search Google..."
+        onkeydown="if(event.key === 'Enter') searchGoogle()"
+    >
+
+    <button onclick="searchGoogle()">Search</button>
+
+    <button onclick="openChatGPT()">ChatGPT</button>
+
+    <button onclick="showHistory()">Google History</button>
+
+    <button onclick="fullScreen()">Full Screen</button>
+
+</div>
+
+<!-- BACKGROUND SETTINGS -->
+
+<div id="backgroundSettings">
+
+    <button onclick="document.getElementById('imagePicker').click()">
+        Image Background
+    </button>
+
+    <input
+        type="file"
+        id="imagePicker"
+        accept="image/*"
+        hidden
+        onchange="changeImage(event)"
+    >
+
+    <button onclick="removeImage()">Remove Image</button>
+
+    <label>
+        Background Color:
+
+        <input
+            type="color"
+            id="colorPicker"
+            value="#20242c"
+            onchange="changeColor(event)"
+        >
+    </label>
+
+    <button onclick="removeColor()">Remove Color</button>
+
+    <button onclick="toggleKidMode()" id="kidButton">
+        Turn Kid Search Restriction ON
+    </button>
+
+    <span id="kidStatus">Kid Search: OFF</span>
+
+</div>
+
+<!-- HOME PAGE -->
+
+<div id="homePage">
+
+    <h1>🐱 SuperCatty</h1>
+
+    <p>Your own web browser!</p>
+
+    <input
+        id="homeSearch"
+        type="text"
+        placeholder="Search anything on Google..."
+        onkeydown="if(event.key === 'Enter') searchHome()"
+    >
+
+    <br>
+
+    <button id="homeSearchButton" onclick="searchHome()">
+        Search Google
+    </button>
+
+    <!-- HISTORY PANEL -->
+
+    <div id="historyPanel">
+
+        <h2>Google Search History</h2>
+
+        <div id="historyList"></div>
+
+        <br>
+
+        <button onclick="clearHistory()">Clear History</button>
+
+        <button onclick="showHistory()">Close History</button>
+
+    </div>
+
+</div>
+
+<script>
+
+// LOAD SAVED SETTINGS
+
+let kidMode =
+    localStorage.getItem("supercattyKidMode") === "true";
+
+let historyItems = JSON.parse(
+    localStorage.getItem("supercattyHistory") || "[]"
+);
+
+let websiteItems = JSON.parse(
+    localStorage.getItem("supercattyWebsites") || "[]"
+);
+
+// SETTINGS BUTTON
+
+function toggleSettings() {
+
+    let panel = document.getElementById("settingsPanel");
+
+    panel.style.display =
+        panel.style.display === "block" ? "none" : "block";
+}
+
+// THEMES
+
+const themes = {
+
+    default: {
+        page: "#20242c",
+        sidebar: "#171a20",
+        toolbar: "#171a20",
+        panel: "#292f3a",
+        buttons: "#343b48",
+        text: "#ffffff",
+        accent: "#65c7ff"
+    },
+
+    dark: {
+        page: "#111111",
+        sidebar: "#080808",
+        toolbar: "#080808",
+        panel: "#202020",
+        buttons: "#383838",
+        text: "#ffffff",
+        accent: "#aaaaaa"
+    },
+
+    blue: {
+        page: "#102b45",
+        sidebar: "#071b30",
+        toolbar: "#071b30",
+        panel: "#17466b",
+        buttons: "#22618c",
+        text: "#ffffff",
+        accent: "#48c8ff"
+    },
+
+    purple: {
+        page: "#25133d",
+        sidebar: "#160b25",
+        toolbar: "#160b25",
+        panel: "#382052",
+        buttons: "#543274",
+        text: "#ffffff",
+        accent: "#d29aff"
+    },
+
+    pink: {
+        page: "#472033",
+        sidebar: "#2a1020",
+        toolbar: "#2a1020",
+        panel: "#67304a",
+        buttons: "#914667",
+        text: "#ffffff",
+        accent: "#ff9bc9"
+    },
+
+    green: {
+        page: "#123b29",
+        sidebar: "#092619",
+        toolbar: "#092619",
+        panel: "#20553a",
+        buttons: "#31784e",
+        text: "#ffffff",
+        accent: "#7df0a5"
+    },
+
+    orange: {
+        page: "#472718",
+        sidebar: "#291408",
+        toolbar: "#291408",
+        panel: "#693b20",
+        buttons: "#94552b",
+        text: "#ffffff",
+        accent: "#ffbd70"
+    }
+
+};
+
+// APPLY THEME
+
+function applyTheme(theme) {
+
+    document.documentElement.style.setProperty(
+        "--page", theme.page
+    );
+
+    document.documentElement.style.setProperty(
+        "--sidebar", theme.sidebar
+    );
+
+    document.documentElement.style.setProperty(
+        "--toolbar", theme.toolbar
+    );
+
+    document.documentElement.style.setProperty(
+        "--panel", theme.panel
+    );
+
+    document.documentElement.style.setProperty(
+        "--buttons", theme.buttons
+    );
+
+    document.documentElement.style.setProperty(
+        "--text", theme.text
+    );
+
+    document.documentElement.style.setProperty(
+        "--accent", theme.accent
+    );
+
+    document.getElementById("pageColor").value = theme.page;
+    document.getElementById("sidebarColor").value = theme.sidebar;
+    document.getElementById("toolbarColor").value = theme.toolbar;
+    document.getElementById("panelColor").value = theme.panel;
+    document.getElementById("buttonColor").value = theme.buttons;
+    document.getElementById("textColor").value = theme.text;
+    document.getElementById("accentColor").value = theme.accent;
+
+}
+
+// SELECT THEME
+
+function selectTheme() {
+
+    let choice = document.getElementById("themeChoice").value;
+
+    if (choice === "custom") {
+        return;
+    }
+
+    applyTheme(themes[choice]);
+
+    localStorage.setItem("supercattyTheme", choice);
+
+    localStorage.removeItem("supercattyCustomTheme");
+}
+
+// SAVE CUSTOM THEME
+
+function saveTheme() {
+
+    let theme = {
+
+        page: document.getElementById("pageColor").value,
+
+        sidebar: document.getElementById("sidebarColor").value,
+
+        toolbar: document.getElementById("toolbarColor").value,
+
+        panel: document.getElementById("panelColor").value,
+
+        buttons: document.getElementById("buttonColor").value,
+
+        text: document.getElementById("textColor").value,
+
+        accent: document.getElementById("accentColor").value
+
+    };
+
+    applyTheme(theme);
+
+    localStorage.setItem(
+        "supercattyCustomTheme",
+        JSON.stringify(theme)
+    );
+
+    localStorage.setItem("supercattyTheme", "custom");
+
+    document.getElementById("themeChoice").value = "custom";
+
+    alert("Your theme has been saved!");
+}
+
+// RESET THEME
+
+function resetTheme() {
+
+    applyTheme(themes.default);
+
+    document.getElementById("themeChoice").value = "default";
+
+    localStorage.setItem("supercattyTheme", "default");
+
+    localStorage.removeItem("supercattyCustomTheme");
+}
+
+// LOAD SAVED THEME
+
+function loadTheme() {
+
+    let savedCustom = localStorage.getItem("supercattyCustomTheme");
+
+    let savedChoice = localStorage.getItem("supercattyTheme") || "default";
+
+    if (savedChoice === "custom" && savedCustom) {
+
+        applyTheme(JSON.parse(savedCustom));
+
+        document.getElementById("themeChoice").value = "custom";
+
+    } else {
+
+        applyTheme(themes[savedChoice] || themes.default);
+
+        document.getElementById("themeChoice").value =
+            themes[savedChoice] ? savedChoice : "default";
+    }
+}
+
+loadTheme();
+
+// PERFORMANCE CHANGER
+
+function changePerformance() {
+
+    let level = document.getElementById("ramSlider").value;
+
+    let status = document.getElementById("performanceStatus");
+
+    if (level === "1") {
+
+        document.body.classList.add("performance-mode");
+
+        status.textContent = "⚡ Low Resource Mode";
+
+    } else if (level === "2") {
+
+        document.body.classList.remove("performance-mode");
+
+        status.textContent = "Balanced Performance";
+
+    } else {
+
+        document.body.classList.remove("performance-mode");
+
+        status.textContent = "✨ Visual Effects Mode";
+    }
+
+    localStorage.setItem("supercattyPerformance", level);
+}
+
+// LOAD PERFORMANCE
+
+let savedPerformance =
+    localStorage.getItem("supercattyPerformance") || "2";
+
+document.getElementById("ramSlider").value = savedPerformance;
+
+changePerformance();
+
+// ADD WEBSITE
+
+function addWebsite() {
+
+    let name =
+        document.getElementById("websiteName").value.trim();
+
+    let url =
+        document.getElementById("websiteURL").value.trim();
+
+    if (!name || !url) {
+
+        alert("Enter a website name and website link.");
+
+        return;
+    }
+
+    try {
+
+        let parsedURL = new URL(url);
+
+        if (
+            parsedURL.protocol !== "https:" &&
+            parsedURL.protocol !== "http:"
+        ) {
+
+            alert("Only HTTP and HTTPS links are allowed.");
+
+            return;
+        }
+
+        url = parsedURL.href;
+
+    } catch (error) {
+
+        alert("Enter a valid website link.");
+
+        return;
+    }
+
+    websiteItems.push({
+
+        name: name,
+
+        url: url
+
+    });
+
+    localStorage.setItem(
+        "supercattyWebsites",
+        JSON.stringify(websiteItems)
+    );
+
+    document.getElementById("websiteName").value = "";
+
+    document.getElementById("websiteURL").value = "";
+
+    displayWebsites();
+
+    alert("Website button added!");
+}
+
+// DISPLAY WEBSITE BUTTONS
+
+function displayWebsites() {
+
+    let container = document.getElementById("websiteLinks");
+
+    container.innerHTML = "";
+
+    websiteItems.forEach(function(item, index) {
+
+        let button = document.createElement("button");
+
+        button.className = "websiteButton";
+
+        button.textContent = "🌐 " + item.name;
+
+        button.onclick = function() {
+
+            window.location.assign(item.url);
+
+        };
+
+        container.appendChild(button);
+
+        let removeButton = document.createElement("button");
+
+        removeButton.className = "removeWebsite";
+
+        removeButton.textContent = "Remove";
+
+        removeButton.onclick = function() {
+
+            removeWebsite(index);
+
+        };
+
+        container.appendChild(removeButton);
+
+    });
+
+}
+
+displayWebsites();
+
+// REMOVE WEBSITE
+
+function removeWebsite(index) {
+
+    if (!confirm("Remove this website?")) return;
+
+    websiteItems.splice(index, 1);
+
+    localStorage.setItem(
+        "supercattyWebsites",
+        JSON.stringify(websiteItems)
+    );
+
+    displayWebsites();
+}
+
+// REMOVE ALL WEBSITES
+
+function removeAllWebsites() {
+
+    if (!confirm("Remove all website buttons?")) return;
+
+    websiteItems = [];
+
+    localStorage.removeItem("supercattyWebsites");
+
+    displayWebsites();
+}
+
+// APPLY SAVED BACKGROUND
+
+let savedColor = localStorage.getItem("supercattyColor");
+
+if (savedColor) {
+
+    document.body.style.backgroundColor = savedColor;
+
+    document.getElementById("colorPicker").value = savedColor;
+}
+
+let savedImage = localStorage.getItem("supercattyImage");
+
+if (savedImage) {
+
+    document.body.style.backgroundImage =
+        "url('" + savedImage + "')";
+}
+
+// KID MODE BUTTON
+
+function updateKidButton() {
+
+    let button = document.getElementById("kidButton");
+
+    let status = document.getElementById("kidStatus");
+
+    if (kidMode) {
+
+        button.textContent = "Turn Kid Search Restriction OFF";
+
+        status.textContent = "Kid Search: ON";
+
+    } else {
+
+        button.textContent = "Turn Kid Search Restriction ON";
+
+        status.textContent = "Kid Search: OFF";
+    }
+}
+
+updateKidButton();
+
+// GOOGLE SEARCH
+
+function searchGoogle() {
+
+    let searchText =
+        document.getElementById("searchBar").value.trim();
+
+    if (searchText !== "") {
+
+        performGoogleSearch(searchText);
+
+    }
+}
+
+// HOME SEARCH
+
+function searchHome() {
+
+    let searchText =
+        document.getElementById("homeSearch").value.trim();
+
+    if (searchText !== "") {
+
+        performGoogleSearch(searchText);
+
+    }
+}
+
+// SAVE SEARCH AND OPEN GOOGLE
+
+function performGoogleSearch(searchText) {
+
+    let googleURL =
+        "https://www.google.com/search?q=" +
+        encodeURIComponent(searchText);
+
+    if (kidMode) {
+
+        googleURL += "&safe=active";
+
+    }
+
+    historyItems.unshift({
+
+        search: searchText,
+
+        url: googleURL,
+
+        date: new Date().toLocaleString()
+
+    });
+
+    historyItems = historyItems.slice(0, 100);
+
+    localStorage.setItem(
+        "supercattyHistory",
+        JSON.stringify(historyItems)
+    );
+
+    window.location.assign(googleURL);
+}
+
+// KID SEARCH RESTRICTION
+
+function toggleKidMode() {
+
+    kidMode = !kidMode;
+
+    localStorage.setItem(
+        "supercattyKidMode",
+        kidMode
+    );
+
+    updateKidButton();
+
+    alert(
+        kidMode
+        ? "Kid Search Restriction is ON. Google SafeSearch will be requested."
+        : "Kid Search Restriction is OFF."
+    );
+}
+
+// CHATGPT
+
+function openChatGPT() {
+
+    window.location.assign("https://chatgpt.com/");
+}
+
+// GOOGLE HISTORY
+
+function showHistory() {
+
+    let panel = document.getElementById("historyPanel");
+
+    if (panel.style.display === "block") {
+
+        panel.style.display = "none";
+
+    } else {
+
+        panel.style.display = "block";
+
+        displayHistory();
+    }
+}
+
+// DISPLAY HISTORY
+
+function displayHistory() {
+
+    let list = document.getElementById("historyList");
+
+    list.innerHTML = "";
+
+    if (historyItems.length === 0) {
+
+        list.textContent = "No searches saved yet.";
+
+        return;
+    }
+
+    historyItems.forEach(function(item) {
+
+        let div = document.createElement("div");
+
+        div.className = "historyItem";
+
+        let link = document.createElement("a");
+
+        link.href = item.url;
+
+        link.textContent = item.search;
+
+        link.target = "_self";
+
+        let date = document.createElement("p");
+
+        date.textContent = item.date;
+
+        div.appendChild(link);
+
+        div.appendChild(date);
+
+        list.appendChild(div);
+
+    });
+}
+
+// CLEAR HISTORY
+
+function clearHistory() {
+
+    if (confirm("Are you sure you want to clear your search history?")) {
+
+        historyItems = [];
+
+        localStorage.removeItem("supercattyHistory");
+
+        displayHistory();
+    }
+}
+
+// HOME BUTTON
+
+function goHome() {
+
+    window.location.assign(window.location.pathname);
+}
+
+// RELOAD BUTTON
+
+function reloadPage() {
+
+    window.location.reload();
+}
+
+// FULL SCREEN
+
+function fullScreen() {
+
+    if (!document.fullscreenElement) {
+
+        document.documentElement.requestFullscreen();
+
+    } else {
+
+        document.exitFullscreen();
+    }
+}
+
+// CHANGE IMAGE BACKGROUND
+
+function changeImage(event) {
+
+    let file = event.target.files[0];
+
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+
+        alert("Please choose an image file.");
+
+        return;
+    }
+
+    let reader = new FileReader();
+
+    reader.onload = function(e) {
+
+        let imageData = e.target.result;
+
+        document.body.style.backgroundImage =
+            "url('" + imageData + "')";
+
+        try {
+
+            localStorage.setItem(
+                "supercattyImage",
+                imageData
+            );
+
+        } catch (error) {
+
+            alert("This image is too large to save. Try a smaller image.");
+        }
+    };
+
+    reader.readAsDataURL(file);
+}
+
+// REMOVE IMAGE
+
+function removeImage() {
+
+    document.body.style.backgroundImage = "none";
+
+    localStorage.removeItem("supercattyImage");
+
+    document.getElementById("imagePicker").value = "";
+}
+
+// CHANGE BACKGROUND COLOR
+
+function changeColor(event) {
+
+    let color = event.target.value;
+
+    document.body.style.backgroundColor = color;
+
+    document.body.style.backgroundImage = "none";
+
+    localStorage.setItem("supercattyColor", color);
+
+    localStorage.removeItem("supercattyImage");
+}
+
+// REMOVE BACKGROUND COLOR
+
+function removeColor() {
+
+    document.body.style.backgroundColor = "#20242c";
+
+    document.getElementById("colorPicker").value = "#20242c";
+
+    localStorage.setItem("supercattyColor", "#20242c");
+}
+
+</script>
+
+</body>
+</html>
+```
+SuperCatty
